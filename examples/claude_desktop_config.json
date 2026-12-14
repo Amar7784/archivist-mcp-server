@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "archivist": {
+      "command": "/absolute/path/to/archivist-mcp-server/.venv/bin/archivist-mcp",
+      "args": ["--role", "contributor", "--actor", "claude-desktop"]
+    }
+  }
+}
