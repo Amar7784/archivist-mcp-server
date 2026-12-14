@@ -1,0 +1,14 @@
+services:
+  archivist:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      ARCHIVIST_ROLE: contributor
+      ARCHIVIST_ACTOR: ai-agent
+      ARCHIVIST_HTTP_TOKEN: ${ARCHIVIST_HTTP_TOKEN:-change-me}
+    volumes:
+      - archivist-state:/data/state
+
+volumes:
+  archivist-state:
