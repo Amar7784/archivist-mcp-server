@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "archivist": {
+      "command": "python",
+      "args": ["-m", "archivist", "--role", "contributor", "--actor", "claude-code"]
+    }
+  }
+}
