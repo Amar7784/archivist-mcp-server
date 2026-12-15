@@ -4,7 +4,7 @@
 
 An **MCP server** that gives AI assistants and agents safe access to a company knowledge base. Agents can **search with citations**, **read documents**, **take notes** and **write drafts**, but **only a person can publish**: drafts go to a review queue, and the agent's server doesn't even list an approve tool. Search says **"not found"** instead of guessing, document text that tries to instruct the AI is **flagged**, and every change lands in an **audit log**.
 
-Built with the official **MCP Python SDK** (v2, `MCPServer`), **BM25 search** with section-level citations, typed **structured outputs**, **stdio** and **streamable HTTP** transports, and a bearer token for HTTP. Runs with **no API keys**. Ships with 58 tests, a Dockerfile, client configs for Claude Desktop and Claude Code, and a recorded session.
+Built with the official **MCP Python SDK** (v2, `MCPServer`), **BM25 search** with section-level citations, typed **structured outputs**, **stdio** and **streamable HTTP** transports, and a bearer token for HTTP. Runs with **no API keys**. Ships with 71 tests, a Dockerfile, client configs for Claude Desktop and Claude Code, and a recorded session.
 
 ![An agent drafts, a person reviews and publishes](docs/screenshots/04-draft-review-publish.png)
 
@@ -115,18 +115,25 @@ Add this to `claude_desktop_config.json` (Settings, Developer, Edit Config) with
 ### Other clients and remote agents (HTTP)
 
 ```bash
-ARCHIVIST_HTTP_TOKEN=change-me archivist-mcp --transport http --port 8000
-# endpoint: http://localhost:8000/mcp   header: Authorization: Bearer change-me
+export ARCHIVIST_HTTP_TOKEN="$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")"
+echo "$ARCHIVIST_HTTP_TOKEN"     # clients need this value
+archivist-mcp --transport http --port 8000
+# endpoint: http://localhost:8000/mcp   header: Authorization: Bearer <your token>
 ```
+
+On any address other than localhost (`--host 0.0.0.0`, Docker), the server refuses to start without a token. A token must be at least 32 characters and not a placeholder such as `change-me`, on localhost too.
 
 Clients that speak streamable HTTP (Cursor, VS Code, the MCP Inspector, LangGraph or OpenAI Agents SDK MCP adapters) connect with the URL and the header. From Python:
 
 ```python
+import os
+
 import httpx2
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-async with httpx2.AsyncClient(headers={"Authorization": "Bearer change-me"}) as http:
+headers = {"Authorization": f"Bearer {os.environ['ARCHIVIST_HTTP_TOKEN']}"}
+async with httpx2.AsyncClient(headers=headers) as http:
     async with Client(streamable_http_client("http://localhost:8000/mcp", http_client=http)) as c:
         result = await c.call_tool("search_documents", {"query": "refund for duplicate charges"})
 ```
@@ -134,7 +141,8 @@ async with httpx2.AsyncClient(headers={"Authorization": "Bearer change-me"}) as 
 ### With Docker
 
 ```bash
-ARCHIVIST_HTTP_TOKEN=change-me docker compose up --build
+export ARCHIVIST_HTTP_TOKEN="$(python3 -c "import secrets; print(secrets.token_urlsafe(32))")"
+docker compose up --build
 ```
 
 Notes, drafts and the audit log live in a named volume. For stdio in a container: `docker build -t archivist-mcp .` then `docker run -i --rm archivist-mcp python -m archivist`.
@@ -156,7 +164,7 @@ archivist-mcp --role reviewer --actor mei --state-dir ./data/state
 | `ARCHIVIST_KB_DIR` | `data/kb` | Folder of Markdown documents (subfolder = collection) |
 | `ARCHIVIST_STATE_DIR` | `data/state` | Notes, drafts, published documents, audit log |
 | `ARCHIVIST_MIN_RELEVANCE` | `0.45` | Below this, search returns `found: false` |
-| `ARCHIVIST_HTTP_TOKEN` | empty | HTTP only: require this bearer token |
+| `ARCHIVIST_HTTP_TOKEN` | empty | HTTP only: require this bearer token (32+ random characters). Required unless listening on localhost |
 
 To use your own documents, point `ARCHIVIST_KB_DIR` at a folder of Markdown files. A small header is optional:
 
@@ -177,7 +185,7 @@ pytest
 ruff check .
 ```
 
-58 tests cover retrieval (12 questions must find the right section first, 4 off-topic questions must stay below the bar), snippets and filters, injection flags, notes that survive a restart, the full draft and review workflow, both permission layers, self-approval, made-up sources, input limits and path traversal, the audit log, two processes sharing state, every role's tool list and annotations, resources, prompts, and the real transports: stdio as a subprocess (new and legacy handshakes) and HTTP with and without the token.
+71 tests cover retrieval (12 questions must find the right section first, 4 off-topic questions must stay below the bar), snippets and filters, injection flags, notes that survive a restart, the full draft and review workflow, both permission layers, self-approval, made-up sources, input limits and path traversal, the audit log, two processes sharing state, every role's tool list and annotations, resources, prompts, and the real transports: stdio as a subprocess (new and legacy handshakes) and HTTP with and without the token, plus the server refusing to start with a missing, placeholder or short token.
 
 To record the session and redraw the screenshots:
 

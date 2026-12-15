@@ -6,7 +6,7 @@ services:
     environment:
       ARCHIVIST_ROLE: contributor
       ARCHIVIST_ACTOR: ai-agent
-      ARCHIVIST_HTTP_TOKEN: ${ARCHIVIST_HTTP_TOKEN:-change-me}
+      ARCHIVIST_HTTP_TOKEN: ${ARCHIVIST_HTTP_TOKEN:?Set ARCHIVIST_HTTP_TOKEN to a random value of 32+ characters}
     volumes:
       - archivist-state:/data/state
 

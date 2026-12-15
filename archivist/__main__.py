@@ -36,7 +36,11 @@ def main(argv: list[str] | None = None) -> None:
 
         from .http import build_http_app
 
-        uvicorn.run(build_http_app(server, settings, args.host), host=args.host, port=args.port, log_level="warning")
+        try:
+            app = build_http_app(server, settings, args.host)
+        except ValueError as e:
+            sys.exit(f"archivist: {e}")
+        uvicorn.run(app, host=args.host, port=args.port, log_level="warning")
 
 
 if __name__ == "__main__":

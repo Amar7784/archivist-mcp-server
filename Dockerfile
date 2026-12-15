@@ -15,6 +15,7 @@ USER appuser
 
 EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=5s CMD python -c "import os, urllib.request; urllib.request.urlopen(f'http://localhost:{os.environ.get(\"PORT\", 8000)}/health')"
-# Streamable HTTP on /mcp. Set ARCHIVIST_HTTP_TOKEN to require a bearer token.
+# Streamable HTTP on /mcp. ARCHIVIST_HTTP_TOKEN is required: the server refuses to start here without a
+# random token of 32+ characters. Generate one: python -c "import secrets; print(secrets.token_urlsafe(32))"
 # For stdio instead: docker run -i --rm <image> python -m archivist
 CMD ["sh", "-c", "python -m archivist --transport http --host 0.0.0.0 --port ${PORT}"]
