@@ -1,3 +1,4 @@
 -r requirements.txt
 pytest>=8.0
 pillow>=10.4   # only for scripts/render_screenshots.py
+ruff>=0.17,<0.18

@@ -11,11 +11,11 @@ import json
 import os
 import re
 import threading
+from collections.abc import Iterator
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Iterator
 
 from .documents import DOC_ID_RE, Document, chunk, load_directory
 from .permissions import DRAFT, READ, REVIEW, SUBMIT, WRITE_NOTE, Actor, PermissionDenied

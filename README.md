@@ -1,5 +1,7 @@
 # Archivist: a knowledge-base MCP server with human approval
 
+[![CI](https://github.com/Amar7784/archivist-mcp-server/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Amar7784/archivist-mcp-server/actions/workflows/ci.yml)
+
 An **MCP server** that gives AI assistants and agents safe access to a company knowledge base. Agents can **search with citations**, **read documents**, **take notes** and **write drafts**, but **only a person can publish**: drafts go to a review queue, and the agent's server doesn't even list an approve tool. Search says **"not found"** instead of guessing, document text that tries to instruct the AI is **flagged**, and every change lands in an **audit log**.
 
 Built with the official **MCP Python SDK** (v2, `MCPServer`), **BM25 search** with section-level citations, typed **structured outputs**, **stdio** and **streamable HTTP** transports, and a bearer token for HTTP. Runs with **no API keys**. Ships with 58 tests, a Dockerfile, client configs for Claude Desktop and Claude Code, and a recorded session.
@@ -73,15 +75,21 @@ Resources: `archivist://documents`, `archivist://documents/{collection}/{name}`,
 
 ## Quick start
 
+Requires Python 3.10+. No API key is needed.
+
 ```bash
-python -m venv .venv && source .venv/bin/activate
+git clone https://github.com/Amar7784/archivist-mcp-server.git
+cd archivist-mcp-server
+python3 -m venv .venv && source .venv/bin/activate   # Windows: py -m venv .venv, then .venv\Scripts\activate
 pip install -e .
 archivist-mcp --help
 ```
 
+Then connect a client:
+
 ### Claude Code
 
-The repo has a `.mcp.json`, so starting Claude Code in this folder offers the server. Or add it yourself:
+The repo has a `.mcp.json`, so starting Claude Code in this folder, with the virtual environment active, offers the server. Or add it yourself:
 
 ```bash
 claude mcp add archivist -- python -m archivist --role contributor --actor claude-code
@@ -166,6 +174,7 @@ updated: 2026-09-02
 ```bash
 pip install -r requirements-dev.txt
 pytest
+ruff check .
 ```
 
 58 tests cover retrieval (12 questions must find the right section first, 4 off-topic questions must stay below the bar), snippets and filters, injection flags, notes that survive a restart, the full draft and review workflow, both permission layers, self-approval, made-up sources, input limits and path traversal, the audit log, two processes sharing state, every role's tool list and annotations, resources, prompts, and the real transports: stdio as a subprocess (new and legacy handshakes) and HTTP with and without the token.
